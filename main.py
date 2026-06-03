@@ -46,3 +46,32 @@ Be conversational, enthusiastic about books, and concise in your responses."""
             {"role": "assistant", "content": reply}
         ]
     }
+
+@app.post("/ai/recommend")
+def recommend_books(request: ChatRequest):
+    messages = [
+        {
+            "role": "system",
+            "content": """You are a helpful book assistant for a personal book tracking app.
+Help users discover books, discuss what they've read, and get personalized recommendations.
+Be conversational, enthusiastic about books, and concise in your responses."""
+        }
+    ] + request.conversation_history + [
+        {"role": "user", "content": request.message}
+    ]
+
+    response = ai_client.chat.completions.create(
+        model="openai/gpt-4o",
+        messages=messages,
+        max_tokens=1024
+    )
+
+    reply = response.choices[0].message.content
+
+    return {
+        "reply": reply,
+        "updated_history": request.conversation_history + [
+            {"role": "user", "content": request.message},
+            {"role": "assistant", "content": reply}
+        ]
+    }
