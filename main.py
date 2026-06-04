@@ -27,6 +27,9 @@ ai_client = OpenAI(
     api_key=os.environ["GITHUB_TOKEN"]
 )
 
+system_message = """You are a book assistant. You ONLY discuss books and reading.
+If asked about anything else, politely redirect back to books."""
+
 class ChatRequest(BaseModel):
     message: str
     conversation_history: list[dict] = []
@@ -36,9 +39,7 @@ def chat_with_assistant(request: ChatRequest):
     messages = [
         {
             "role": "system",
-            "content": """You are a helpful book assistant for a personal book tracking app.
-Help users discover books, discuss what they've read, and get personalized recommendations.
-Be conversational, enthusiastic about books, and concise in your responses."""
+            "content": system_message
         }
     ] + request.conversation_history + [
         {"role": "user", "content": request.message}
@@ -65,9 +66,7 @@ def recommend_books(request: ChatRequest):
     messages = [
         {
             "role": "system",
-            "content": """You are a helpful book assistant for a personal book tracking app.
-Help users discover books, discuss what they've read, and get personalized recommendations.
-Be conversational, enthusiastic about books, and concise in your responses."""
+            "content": system_message,
         }
     ] + request.conversation_history + [
         {"role": "user", "content": request.message}
